@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teorias neurobiológicas da dependência</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --bg:        #F8F7F3;
+  --surface:   #FFFFFF;
+  --border:    #DDD9D0;
+  --text:      #1A1916;
+  --muted:     #6B6860;
+  --spine:     #C8C4BA;
+
+  --teal-bg:   #E1F5EE; --teal-bdr: #9FE1CB; --teal-dot: #0F6E56; --teal-head: #085041; --teal-sub: #0F6E56;
+  --coral-bg:  #FAECE7; --coral-bdr:#F5C4B3; --coral-dot:#993C1D; --coral-head:#712B13; --coral-sub:#993C1D;
+  --purple-bg: #EEEDFE; --purple-bdr:#CECBF6; --purple-dot:#534AB7; --purple-head:#3C3489; --purple-sub:#534AB7;
+  --blue-bg:   #E6F1FB; --blue-bdr: #B5D4F4; --blue-dot: #185FA5; --blue-head: #0C447C; --blue-sub: #185FA5;
+  --gray-bg:   #F2F0EA; --gray-bdr: #D3D1C7; --gray-dot: #888780; --gray-head: #2C2C2A; --gray-sub: #5F5E5A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:      #171614; --surface: #211F1C; --border: #3A3830; --text: #E8E4DC; --muted: #9A9589; --spine: #4A4740;
+    --teal-bg:   #04342C; --teal-bdr:#0F6E56; --teal-head:#9FE1CB; --teal-sub:#5DCAA5;
+    --coral-bg:  #4A1B0C; --coral-bdr:#993C1D; --coral-head:#F5C4B3; --coral-sub:#F0997B;
+    --purple-bg: #26215C; --purple-bdr:#534AB7; --purple-head:#CECBF6; --purple-sub:#AFA9EC;
+    --blue-bg:   #042C53; --blue-bdr:#185FA5; --blue-head:#B5D4F4; --blue-sub:#85B7EB;
+    --gray-bg:   #2C2C2A; --gray-bdr:#5F5E5A; --gray-head:#D3D1C7; --gray-sub:#888780;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; }
+
+/* ── LEFT PANEL: timeline ── */
+.timeline-panel {
+  width: 420px;
+  min-width: 320px;
+  max-width: 420px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 36px 28px 48px;
+  overflow-y: auto;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tl-header { margin-bottom: 32px; }
+.tl-kicker {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+}
+.tl-title {
+  font-family: 'Source Serif 4', serif;
+  font-weight: 300; font-size: 20px; line-height: 1.3;
+  color: var(--text);
+}
+
+/* spine */
+.tl-body { position: relative; padding-left: 28px; }
+.tl-body::before {
+  content: ''; position: absolute;
+  left: 7px; top: 6px; bottom: 0;
+  width: 1.5px; background: var(--spine);
+}
+
+/* era label */
+.era {
+  font-size: 9.5px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 22px 0 8px -28px; padding-left: 28px;
+  position: relative;
+}
+.era::before {
+  content: ''; position: absolute;
+  left: 5px; top: 50%; transform: translateY(-50%);
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--spine);
+}
+
+/* entry */
+.entry {
+  position: relative; margin-bottom: 8px; cursor: pointer;
+}
+.entry .dot {
+  position: absolute; left: -29px; top: 13px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--surface);
+  transition: transform .15s;
+}
+.entry:hover .dot, .entry.active .dot { transform: scale(1.35); }
+
+.entry .card {
+  border-radius: 8px; border: 1px solid transparent;
+  padding: 10px 12px; transition: filter .15s, box-shadow .15s;
+  user-select: none;
+}
+.entry:hover .card { filter: brightness(.97); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.entry.active .card { box-shadow: 0 0 0 2px var(--active-ring, #534AB7); }
+
+.card-name  { font-size: 12.5px; font-weight: 500; line-height: 1.3; }
+.card-row   { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 3px; }
+.card-auth  { font-size: 11px; font-weight: 300; color: var(--muted); flex: 1; line-height: 1.35; }
+.period-tag { font-size: 10px; white-space: nowrap; color: var(--muted); opacity: .85; flex-shrink: 0; }
+
+/* color variants */
+.c-gray   { --dot-c: var(--gray-dot);   --ring: #888780; }
+.c-coral  { --dot-c: var(--coral-dot);  --ring: #993C1D; }
+.c-teal   { --dot-c: var(--teal-dot);   --ring: #0F6E56; }
+.c-purple { --dot-c: var(--purple-dot); --ring: #534AB7; }
+.c-blue   { --dot-c: var(--blue-dot);   --ring: #185FA5; }
+
+.c-gray   .dot { background: var(--gray-dot);   }
+.c-coral  .dot { background: var(--coral-dot);  }
+.c-teal   .dot { background: var(--teal-dot);   }
+.c-purple .dot { background: var(--purple-dot); }
+.c-blue   .dot { background: var(--blue-dot);   }
+
+.c-gray   .card { background: var(--gray-bg);   border-color: var(--gray-bdr);   }
+.c-coral  .card { background: var(--coral-bg);  border-color: var(--coral-bdr);  }
+.c-teal   .card { background: var(--teal-bg);   border-color: var(--teal-bdr);   }
+.c-purple .card { background: var(--purple-bg); border-color: var(--purple-bdr); }
+.c-blue   .card { background: var(--blue-bg);   border-color: var(--blue-bdr);   }
+
+.c-gray   .card-name { color: var(--gray-head);   }
+.c-coral  .card-name { color: var(--coral-head);  }
+.c-teal   .card-name { color: var(--teal-head);   }
+.c-purple .card-name { color: var(--purple-head); }
+.c-blue   .card-name { color: var(--blue-head);   }
+
+.entry.active { --active-ring: var(--ring); }
+
+/* integration note */
+.int-note {
+  margin: 2px 0 8px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--purple-bdr);
+  font-size: 10.5px; color: var(--muted); font-style: italic; line-height: 1.5;
+}
+
+/* legend */
+.legend {
+  margin-top: 28px; padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+}
+.leg-title {
+  width: 100%; font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--muted); font-weight: 500; margin-bottom: 2px;
+}
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); }
+.leg-dot  { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── RIGHT PANEL: detail ── */
+.detail-panel {
+  flex: 1; padding: 40px 48px; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+
+.detail-empty {
+  margin: auto; text-align: center; max-width: 320px;
+}
+.detail-empty-icon {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--border); margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.detail-empty-icon svg { opacity: .4; }
+.detail-empty-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.detail-empty-sub   { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.detail-content { display: none; max-width: 680px; }
+.detail-content.active { display: block; }
+
+.detail-kicker {
+  font-size: 10px; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.c-gray   .detail-kicker { color: var(--gray-sub);   }
+.c-coral  .detail-kicker { color: var(--coral-sub);  }
+.c-teal   .detail-kicker { color: var(--teal-sub);   }
+.c-purple .detail-kicker { color: var(--purple-sub); }
+.c-blue   .detail-kicker { color: var(--blue-sub);   }
+
+.detail-title {
+  font-family: 'Source Serif 4', serif;
+  font-weight: 400; font-size: 26px; line-height: 1.25;
+  color: var(--text); margin-bottom: 4px;
+}
+.detail-period { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+.detail-divider {
+  height: 1px; background: var(--border); margin: 0 0 20px;
+}
+
+.detail-section { margin-bottom: 22px; }
+.detail-section h3 {
+  font-size: 10.5px; font-weight: 500; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+}
+.detail-section p {
+  font-size: 14px; line-height: 1.75; color: var(--text);
+}
+.detail-section p + p { margin-top: 10px; }
+
+.tag-list  { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 11.5px; font-weight: 400; padding: 3px 10px;
+  border-radius: 12px; border: 1px solid transparent;
+}
+.c-gray   .tag { background: var(--gray-bg);   border-color: var(--gray-bdr);   color: var(--gray-head);   }
+.c-coral  .tag { background: var(--coral-bg);  border-color: var(--coral-bdr);  color: var(--coral-head);  }
+.c-teal   .tag { background: var(--teal-bg);   border-color: var(--teal-bdr);   color: var(--teal-head);   }
+.c-purple .tag { background: var(--purple-bg); border-color: var(--purple-bdr); color: var(--purple-head); }
+.c-blue   .tag { background: var(--blue-bg);   border-color: var(--blue-bdr);   color: var(--blue-head);   }
+
+.refs {
+  margin-top: 28px; padding: 16px 18px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.refs h3 {
+  font-size: 10px; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+.refs ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.refs li { font-size: 12px; color: var(--muted); line-height: 1.55; padding-left: 12px; position: relative; }
+.refs li::before { content: '—'; position: absolute; left: 0; }
+
+/* responsive */
+@media (max-width: 720px) {
+  .app { flex-direction: column; }
+  .timeline-panel { width: 100%; max-width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+  .detail-panel { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ════════════════════════════════
+     LEFT: timeline
+════════════════════════════════ -->
+<aside class="timeline-panel">
+  <div class="tl-header">
+    <p class="tl-kicker">Neurobiologia da dependência</p>
+    <h1 class="tl-title">Evolução histórica das teorias</h1>
+  </div>
+
+  <div class="tl-body">
+
+    <!-- ERA 1 -->
+    <div class="era">Modelos farmacológicos clássicos</div>
+
+    <div class="entry c-gray" data-id="tolerancia" onclick="show('tolerancia', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Tolerância e dependência física</div>
+        <div class="card-row">
+          <span class="card-auth">Tatum &amp; Seevers (1931); Wikler (1948)</span>
+          <span class="period-tag">1930–40s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="entry c-gray" data-id="psicologa" onclick="show('psicologa', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Dependência psicológica — OMS</div>
+        <div class="card-row">
+          <span class="card-auth">World Health Organization (1957)</span>
+          <span class="period-tag">1957</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERA 2 -->
+    <div class="era">Teorias do reforço</div>
+
+    <div class="entry c-coral" data-id="reforco-neg" onclick="show('reforco-neg', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Reforço negativo / Processo oponente</div>
+        <div class="card-row">
+          <span class="card-auth">Solomon &amp; Corbit (1974); Crowley (1972)</span>
+          <span class="period-tag">1970s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="entry c-teal" data-id="reforco-pos" onclick="show('reforco-pos', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Reforço positivo / Via dopaminérgica</div>
+        <div class="card-row">
+          <span class="card-auth">Wise &amp; Bozarth (1987); Nestler (2005)</span>
+          <span class="period-tag">1987</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERA 3 -->
+    <div class="era">Neuroplasticidade e motivação</div>
+
+    <div class="entry c-purple" data-id="saliencia" onclick="show('saliencia', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Saliência motivacional — <em>wanting</em> vs <em>liking</em></div>
+        <div class="card-row">
+          <span class="card-auth">Robinson &amp; Berridge (1993, 2001, 2008)</span>
+          <span class="period-tag">1993 – atual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERA 4 -->
+    <div class="era">Estresse e afeto negativo</div>
+
+    <div class="entry c-coral" data-id="darkside" onclick="show('darkside', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Dark side of addiction / Alostase emocional</div>
+        <div class="card-row">
+          <span class="card-auth">Koob &amp; Le Moal (2001, 2006, 2008)</span>
+          <span class="period-tag">2001 – atual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERA 5 -->
+    <div class="era">Aprendizagem e habituação</div>
+
+    <div class="entry c-blue" data-id="aprendizagem" onclick="show('aprendizagem', this)">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="card-name">Aprendizagem associativa / Hábito</div>
+        <div class="card-row">
+          <span class="card-auth">Everitt &amp; Robbins (2001, 2005)</span>
+          <span class="period-tag">2001 – atual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERA 6 -->
+    <div class="era">Modelo integrativo</div>
+    <div class="int-note">Integra as teorias anteriores num ciclo dinâmico de três estágios</div>
+
+    <div class="entry c-purple" data-id="ciclo" onclick="show('ciclo', this)" style="--ring:#3C3489;">
+      <div class="dot" style="width:13px;height:13px;left:-30px;top:12px;"></div>
+      <div class="card" style="border-width:1.5px;">
+        <div class="card-name" style="font-size:13.5px;">Ciclo da dependência</div>
+        <div class="card-row">
+          <span class="card-auth">Koob &amp; Volkow (2010, 2016)</span>
+          <span class="period-tag">2010 – atual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="leg-title">Legenda</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#888780"></span>Farmacológico</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#993C1D"></span>Reforço negativo</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>Reforço positivo</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#534AB7"></span>Motivacional / integrativo</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Aprendizagem</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════════════════════════════════
+     RIGHT: detail
+════════════════════════════════ -->
+<main class="detail-panel">
+
+  <!-- empty state -->
+  <div class="detail-empty" id="empty-state">
+    <div class="detail-empty-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </div>
+    <p class="detail-empty-title">Selecione uma teoria</p>
+    <p class="detail-empty-sub">Clique em qualquer bloco na linha do tempo para explorar os mecanismos, autores e referências.</p>
+  </div>
+
+  <!-- ── 1. Tolerância ── -->
+  <div class="detail-content c-gray" id="d-tolerancia">
+    <p class="detail-kicker">Modelos farmacológicos · 1930–1940s</p>
+    <h2 class="detail-title">Tolerância e dependência física</h2>
+    <p class="detail-period">Tatum &amp; Seevers (1931) · Wikler (1948) · Eddy et al. (1965)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>O uso repetido de uma substância promove alterações farmacocinéticas e farmacodinâmicas que diminuem progressivamente a resposta do organismo, exigindo doses cada vez maiores para atingir o efeito inicial — fenômeno denominado <em>tolerância</em>.</p>
+      <p>A interrupção do uso desencadeia a <em>síndrome de abstinência</em>: um conjunto de sintomas físicos e comportamentais geralmente opostos aos efeitos agudos da substância, que causam desconforto intenso ao indivíduo. Esse estado foi denominado <em>dependência física</em> e era considerado o principal marcador compartilhado pelas drogas de abuso.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Contribuição histórica</h3>
+      <p>Estabeleceu os primeiros critérios objetivos e mensuráveis para a dependência, inaugurando a investigação sistemática dos mecanismos farmacológicos do abuso de substâncias. Forneceu a base para os modelos de dependência centrados na abstinência física.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Limitações</h3>
+      <p>Não explica o padrão compulsivo de uso de psicoestimulantes (cocaína, anfetaminas), que não produzem síndrome de abstinência física clássica. Tampouco explica a alta taxa de recaída após períodos prolongados de abstinência, quando os sintomas físicos já foram completamente resolvidos.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Tolerância</span>
+        <span class="tag">Abstinência física</span>
+        <span class="tag">Dependência física</span>
+        <span class="tag">Reforço negativo</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Tatum, A.L.; Seevers, M.H. Theories of drug addiction. <em>Physiological Reviews</em>, v. 11, n. 2, p. 107–121, 1931.</li>
+        <li>Wikler, A. Recent progress in research on the neurophysiologic basis of morphine addiction. <em>Am J Psychiatry</em>, v. 105, p. 329–338, 1948.</li>
+        <li>Eddy, N.B. et al. Drug dependence: its significance and characteristics. <em>Bull. Org. mond. Sante</em>, 1965.</li>
+        <li>Wise, R.A.; Koob, G.F. The development and maintenance of drug addiction. <em>Neuropsychopharmacology</em>, v. 39, n. 2, p. 254–262, 2014.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 2. Dependência psicológica ── -->
+  <div class="detail-content c-gray" id="d-psicologa">
+    <p class="detail-kicker">Modelos farmacológicos · 1957</p>
+    <h2 class="detail-title">Dependência psicológica — OMS</h2>
+    <p class="detail-period">World Health Organization (1957)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>Em 1957, o Comitê de Peritos da OMS formalizou a distinção entre <em>dependência física</em> e <em>dependência psicológica</em>. A dependência psicológica foi definida como a necessidade subjetiva intensa, as mudanças motivacionais marcantes e o controle sobre o comportamento exercido pela substância — mesmo na ausência de manifestações somáticas de abstinência.</p>
+      <p>Essa distinção foi motivada pela constatação de que psicoestimulantes como cocaína e anfetaminas, embora não produzissem tremores, convulsões ou hiperatividade autonômica, geravam intenso <em>craving</em>, forte reforçamento positivo e uso persistente.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Contribuição histórica</h3>
+      <p>Expandiu o conceito de dependência para além da dimensão física, reconhecendo componentes subjetivos e motivacionais. Abriu caminho para a investigação de substâncias que produzem dependência sem síndrome de abstinência física típica, e influenciou diretamente a formulação posterior de critérios diagnósticos internacionais (DSM e CID).</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Craving subjetivo</span>
+        <span class="tag">Controle motivacional</span>
+        <span class="tag">Dependência sem abstinência física</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>World Health Organization. <em>Expert Committee on Addiction-Producing Drugs: seventh report</em>. Geneva: WHO, 1957.</li>
+        <li>Robinson, S.M.; Adinoff, B. The classification of substance use disorders: Historical, contextual, and conceptual considerations. <em>Behavioral Sciences</em>, v. 6, n. 3, 2016.</li>
+        <li>Nathan, P.E.; Conrad, M.; Skinstad, A.H. History of the concept of addiction. <em>Annual Review of Clinical Psychology</em>, 2016.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 3. Reforço negativo ── -->
+  <div class="detail-content c-coral" id="d-reforco-neg">
+    <p class="detail-kicker">Teorias do reforço · 1970s</p>
+    <h2 class="detail-title">Reforço negativo e processo oponente</h2>
+    <p class="detail-period">Wikler (1948) · Solomon &amp; Corbit (1974) · Crowley (1972)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>A teoria do reforço negativo propõe que a motivação predominante para o uso de drogas não seria a busca de prazer, mas a <em>evitação ou alívio do estado aversivo</em> provocado pela ausência da substância. O consumo seria reforçado negativamente por sua capacidade de suprimir os sintomas de abstinência.</p>
+      <p>Solomon e Corbit (1974) formalizaram esse mecanismo por meio da <em>teoria do processo oponente</em>: todo estímulo afetivo intenso evoca um processo primário (o efeito agudo da droga) e um processo oponente secundário que o contrapõe. Com o uso repetido, o processo oponente se fortalece e prolonga, resultando em tolerância e em um estado afetivo basal progressivamente mais negativo na ausência da substância.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Limitações</h3>
+      <p>Não explica o uso inicial da droga, pois pressupõe a existência prévia de um estado de abstinência. Além disso, o tratamento farmacológico dos sintomas de abstinência não é suficiente para tratar a dependência. A alta taxa de recaída após abstinência prolongada — quando os sintomas físicos já cessaram — também não é explicada por esse modelo isoladamente.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Reforço negativo</span>
+        <span class="tag">Processo oponente</span>
+        <span class="tag">Evitação aversiva</span>
+        <span class="tag">Tolerância afetiva</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Solomon, R.L.; Corbit, J.D. An opponent-process theory of motivation: I. Temporal dynamics of affect. <em>Psychological Review</em>, 1974.</li>
+        <li>Crowley, T.J. The reinforcers for drug abuse: why people take drugs. <em>Comprehensive Psychiatry</em>, v. 13, p. 51–62, 1972.</li>
+        <li>Wikler, A. Dynamics of drug dependence. <em>Arch Gen Psychiatry</em>, v. 28, p. 611–616, 1973.</li>
+        <li>Baker, T.B. et al. Addiction motivation reformulated: An affective processing model of negative reinforcement. <em>Psychological Review</em>, v. 111, n. 1, p. 33–51, 2004.</li>
+        <li>Wise, R.A.; Koob, G.F. The development and maintenance of drug addiction. <em>Neuropsychopharmacology</em>, v. 39, n. 2, p. 254–262, 2014.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 4. Reforço positivo ── -->
+  <div class="detail-content c-teal" id="d-reforco-pos">
+    <p class="detail-kicker">Teorias do reforço · 1987</p>
+    <h2 class="detail-title">Reforço positivo e via dopaminérgica mesolímbica</h2>
+    <p class="detail-period">Wise &amp; Bozarth (1987) · Nestler (2005) · Koob &amp; Volkow (2016)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>Wise e Bozarth (1987) propuseram que a administração aguda de drogas produz sensações de prazer e euforia por meio da ativação de um substrato neural comum: a <em>via dopaminérgica mesocorticolímbica</em>. Essa via é composta por neurônios dopaminérgicos com corpos celulares na <em>área tegmental ventral (VTA)</em>, cujos axônios projetam para o <em>núcleo accumbens (NAc)</em>, córtex pré-frontal, amígdala basolateral e hipocampo.</p>
+      <p>As drogas de abuso aumentam a liberação de dopamina (DA) no NAc por mecanismos diretos (psicoestimulantes) ou indiretos. No caso do etanol, a ação ocorre via bloqueio de receptores NMDA em interneurônios GABAérgicos da VTA — desinibindo os neurônios dopaminérgicos — e via potencialização da liberação de opioides endógenos que também desinibem essa via.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Limitações</h3>
+      <p>Explica o uso inicial e esporádico motivado pela busca de prazer, mas é insuficiente para explicar o uso compulsivo persistente, que frequentemente ocorre mesmo quando os efeitos prazerosos da substância diminuem com a tolerância. A característica central da dependência — o uso a despeito das consequências adversas — não é contemplada por esse modelo.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Via mesolímbica</span>
+        <span class="tag">Dopamina no NAc</span>
+        <span class="tag">Reforço positivo</span>
+        <span class="tag">VTA → NAc</span>
+        <span class="tag">Euforia</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Wise, R.A.; Bozarth, M.A. A psychomotor stimulant theory of addiction. <em>Psychological Review</em>, 1987.</li>
+        <li>Nestler, E.J. Is there a common molecular pathway for addiction? <em>Nature Neuroscience</em>, nov. 2005.</li>
+        <li>Adinoff, B. Neurobiologic processes in drug reward and addiction. <em>Harv Rev Psychiatry</em>, 2004.</li>
+        <li>Gilpin, N.W.; Koob, G.F. Neurobiology of alcohol dependence: Focus on motivational mechanisms. <em>Alcohol Research &amp; Health</em>, v. 31, p. 185–195, 2008.</li>
+        <li>Koob, G.F.; Volkow, N.D. Neurobiology of addiction: a neurocircuitry analysis. <em>The Lancet Psychiatry</em>, 2016.</li>
+        <li>Camarini, R.; Pautassi, R.M. Behavioral sensitization to ethanol: Neural basis and factors that influence its acquisition and expression. <em>Brain Research Bulletin</em>, v. 126, p. 53–78, 2016.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 5. Saliência motivacional ── -->
+  <div class="detail-content c-purple" id="d-saliencia">
+    <p class="detail-kicker">Neuroplasticidade e motivação · 1993 – atual</p>
+    <h2 class="detail-title">Saliência motivacional — <em>wanting</em> vs <em>liking</em></h2>
+    <p class="detail-period">Robinson &amp; Berridge (1993, 2001, 2008) · Berridge &amp; Robinson (2016)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>Robinson e Berridge (1993) propuseram que a recompensa tem dois componentes dissociáveis: o <em>liking</em> (gostar — componente hedônico, mediado principalmente por sistemas opioide e endocanabinóide) e o <em>wanting</em> (querer — componente motivacional, mediado pela via dopaminérgica). A exposição repetida a drogas produz <em>sensibilização do incentivo</em>: a via dopaminérgica torna-se progressivamente mais responsiva aos estímulos associados à droga, amplificando o <em>wanting</em> sem necessariamente amplificar o <em>liking</em>.</p>
+      <p>Com isso, os estímulos condicionados ao uso da droga tornam-se capazes de desencadear um desejo intenso (<em>craving</em>) que controla o comportamento, mesmo quando os efeitos prazerosos diminuem com a tolerância. Isso explica por que indivíduos dependentes frequentemente recaem mesmo após os sintomas de abstinência terem desaparecido.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Limitações</h3>
+      <p>Estudos em animais demonstram que a sensibilização da via dopaminérgica por si só não é suficiente para o desenvolvimento do uso compulsivo. Indivíduos sensibilizados não se tornam necessariamente dependentes, sugerindo que a sensibilização do incentivo pode ser um passo importante, mas não determinante, na progressão para a dependência.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Wanting (querer)</span>
+        <span class="tag">Liking (gostar)</span>
+        <span class="tag">Sensibilização do incentivo</span>
+        <span class="tag">Craving por pistas</span>
+        <span class="tag">Dissociação hedônica</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Robinson, T.E.; Berridge, K.C. The neural basis of drug craving: An incentive-sensitization theory of addiction. <em>Brain Research Reviews</em>, v. 18, p. 247–291, 1993.</li>
+        <li>Robinson, T.E.; Berridge, K.C. Incentive-sensitization and addiction. <em>Addiction</em>, v. 96, p. 103–114, 2001.</li>
+        <li>Robinson, T.E.; Berridge, K.C. The incentive sensitization theory of addiction: Some current issues. <em>Philosophical Transactions of the Royal Society</em>, 2008.</li>
+        <li>Berridge, K.C.; Robinson, T.E. Liking, wanting, and the incentive-sensitization theory of addiction. <em>American Psychologist</em>, v. 71, n. 8, p. 670–679, 2016.</li>
+        <li>Vanderschuren, L.J.M.J.; Pierce, R.C. Sensitization processes in drug addiction. <em>Current Topics in Behavioral Neurosciences</em>, 2010.</li>
+        <li>Tibboel, H.; De Houwer, J.; Van Bockstaele, B. Implicit measures of wanting and liking in humans. <em>Neuroscience and Biobehavioral Reviews</em>, 2015.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 6. Dark side ── -->
+  <div class="detail-content c-coral" id="d-darkside">
+    <p class="detail-kicker">Estresse e afeto negativo · 2001 – atual</p>
+    <h2 class="detail-title">Dark side of addiction — alostase emocional</h2>
+    <p class="detail-period">Koob &amp; Le Moal (2001, 2006, 2008) · Koob (2015)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>Com o uso crônico, o organismo recruta progressivamente o <em>sistema antirrecompensa</em> (ou sistema do estresse) localizado na <em>amígdala estendida</em> — estrutura que inclui a amígdala central (CeA), o núcleo do leito da estria terminal (BNST) e a borda do núcleo accumbens. O principal mediador desse sistema é o <em>CRF (hormônio liberador de corticotropina)</em>, que gera disforia, ansiedade e irritabilidade.</p>
+      <p>Com o uso continuado, ocorrem neuroplasticidades profundas: <em>tolerância ao reforço positivo</em> (o prazer diminui) e <em>sensibilização do sistema antirrecompensa</em> (os estados negativos se amplificam). O humor basal deixa de retornar ao equilíbrio original — fenômeno descrito como <em>alostase do set-point emocional</em> — e o indivíduo passa a usar a droga não para obter prazer, mas para sentir-se funcional.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Relevância para o modelo CIE</h3>
+      <p>O protocolo de Exposição Intermitente Crônica ao Etanol (CIE) replica diretamente esse estágio: os ciclos repetidos de intoxicação e retirada forçada induzem hiperativação do sistema CRFérgico na amígdala, hiperalgesia emocional e aumento progressivo do consumo voluntário — marcadores comportamentais e moleculares da alostase emocional.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Alostase emocional</span>
+        <span class="tag">Sistema antirrecompensa</span>
+        <span class="tag">CRF / amígdala estendida</span>
+        <span class="tag">BNST</span>
+        <span class="tag">Disforia crônica</span>
+        <span class="tag">Dark side</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Koob, G.F.; Le Moal, M. Drug addiction, dysregulation of reward, and allostasis. <em>Neuropsychopharmacology</em>, 2001.</li>
+        <li>Koob, G.F.; Le Moal, M. A walk on the dark side: addiction as allostasis. <em>Nature Neuroscience</em>, v. 9, n. 8, p. 983, 2006.</li>
+        <li>Koob, G.F.; Le Moal, M. Addiction and the brain antireward system. <em>Annual Review of Psychology</em>, v. 59, p. 29–53, 2008.</li>
+        <li>Koob, G.F. The dark side of emotion: The addiction perspective. <em>European Journal of Pharmacology</em>, v. 753, p. 73–87, 2015.</li>
+        <li>Koob, G.F. Neurocircuitry of alcohol addiction: Synthesis from animal models. In: <em>Handbook of Clinical Neurology</em>, v. 125, p. 33–54, 2014.</li>
+        <li>Gardner, E.L. Addiction and brain reward and antireward pathways. <em>Advances in Psychosomatic Medicine</em>, v. 30, p. 22–60, 2011.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 7. Aprendizagem associativa ── -->
+  <div class="detail-content c-blue" id="d-aprendizagem">
+    <p class="detail-kicker">Aprendizagem e habituação · 2001 – atual</p>
+    <h2 class="detail-title">Aprendizagem associativa e automatização do hábito</h2>
+    <p class="detail-period">Everitt, Dickinson &amp; Robbins (2001) · Everitt &amp; Robbins (2005) · Di Chiara (1999)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Mecanismo central</h3>
+      <p>Teorias baseadas em aprendizagem associativa propõem que a dependência envolve o fortalecimento progressivo de associações entre os estímulos ambientais presentes no momento do uso (contexto, odores, pessoas, objetos) e os efeitos da droga. A exposição repetida aumenta a saliência dessas associações droga–estímulo, até que a simples presença de pistas condicionadas seja suficiente para desencadear o comportamento de busca.</p>
+      <p>Everitt e Robbins (2005) propuseram que, com a repetição, o controle sobre o comportamento de busca migra do <em>estriado ventral</em> (ações dirigidas a objetivos, flexíveis) para o <em>estriado dorsolateral</em> (hábitos automáticos, rígidos). Essa transição explica por que o comportamento de busca da droga se torna compulsivo e resistente à extinção.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Contribuição</h3>
+      <p>Integra mecanismos de aprendizagem Pavloviana e instrumental à neurobiologia da dependência. Explica a manutenção do comportamento de busca e as recaídas induzidas por pistas ambientais mesmo após longos períodos de abstinência, e fornece a base para intervenções terapêuticas baseadas em extinção de memórias associativas.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Associação droga–estímulo</span>
+        <span class="tag">Estriado ventral → dorsolateral</span>
+        <span class="tag">Ações → hábitos</span>
+        <span class="tag">Pistas condicionadas</span>
+        <span class="tag">Recaída por contexto</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Everitt, B.J.; Dickinson, A.; Robbins, T.W. The neuropsychological basis of addictive behaviour. <em>Brain Research Reviews</em>, 2001.</li>
+        <li>Everitt, B.J.; Robbins, T.W. Neural systems of reinforcement for drug addiction: From actions to habits to compulsion. <em>Nature Neuroscience</em>, nov. 2005.</li>
+        <li>Di Chiara, G. Drug addiction as dopamine-dependent associative learning disorder. <em>European Journal of Pharmacology</em>, v. 375, p. 13–30, 1999.</li>
+        <li>Hogarth, L. et al. Associative learning mechanisms underpinning the transition from recreational drug use to addiction. <em>Annals of the New York Academy of Sciences</em>, v. 1282, p. 12–24, 2013.</li>
+        <li>Anagnostaras, S.G.; Robinson, T.E. Sensitization to the psychomotor stimulant effects of amphetamine: modulation by associative learning. <em>Behavioral Neuroscience</em>, 1996.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 8. Ciclo da dependência ── -->
+  <div class="detail-content c-purple" id="d-ciclo">
+    <p class="detail-kicker">Modelo integrativo · 2010 – atual</p>
+    <h2 class="detail-title">Ciclo da dependência</h2>
+    <p class="detail-period">Koob &amp; Volkow (2010, 2016)</p>
+    <div class="detail-divider"></div>
+
+    <div class="detail-section">
+      <h3>Modelo geral</h3>
+      <p>Koob e Volkow (2010, 2016) propuseram o <em>ciclo da dependência</em> como modelo integrativo que organiza a transição do uso recreativo ao consumo compulsivo em três estágios interdependentes e progressivamente agravantes.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Estágio 1 — Binge / intoxicação</h3>
+      <p>A droga ativa fortemente o sistema dopaminérgico (VTA → NAc e estriado dorsal medial), produzindo euforia e estabelecendo o aprendizado associativo inicial. Com a repetição, o estriado dorsolateral codifica o comportamento de uso como hábito automático, reduzindo o controle volitivo sobre ele.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Estágio 2 — Abstinência / afeto negativo</h3>
+      <p>À medida que a droga é metabolizada, o sistema antirrecompensa é recrutado na amígdala estendida (CRF, dinorfina, noradrenalina), gerando disforia, ansiedade e anedonia. Com o uso crônico, ocorre alostase do set-point emocional: o humor basal desloca-se permanentemente para um estado negativo, e o uso passa a ser motivado pelo reforço negativo.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Estágio 3 — Preocupação / antecipação (craving)</h3>
+      <p>Disfunções no córtex pré-frontal comprometem o controle inibitório e a tomada de decisão. Plasticidades no estriado ventral amplificam a responsividade a pistas associadas à droga (saliência motivacional), enquanto o estriado dorsolateral consolida hábitos automáticos de busca. O resultado é craving intenso e recaídas mesmo após longos períodos de abstinência.</p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Conceitos-chave</h3>
+      <div class="tag-list">
+        <span class="tag">Ciclo de três estágios</span>
+        <span class="tag">Binge / intoxicação</span>
+        <span class="tag">Abstinência / afeto negativo</span>
+        <span class="tag">Preocupação / antecipação</span>
+        <span class="tag">Alostase emocional</span>
+        <span class="tag">Disfunção do CPF</span>
+        <span class="tag">Saliência de pistas</span>
+      </div>
+    </div>
+
+    <div class="refs">
+      <h3>Referências</h3>
+      <ul>
+        <li>Koob, G.F.; Volkow, N.D. Neurocircuitry of addiction. <em>Neuropsychopharmacology</em>, 2010.</li>
+        <li>Koob, G.F.; Volkow, N.D. Neurobiology of addiction: a neurocircuitry analysis. <em>The Lancet Psychiatry</em>, 2016.</li>
+        <li>Koob, G.F.; Le Moal, M. Drug abuse: hedonic homeostatic dysregulation. <em>Science</em>, v. 278, p. 52–58, 1997.</li>
+        <li>Koob, G.F.; Le Moal, M. Addiction and the brain antireward system. <em>Annual Review of Psychology</em>, v. 59, p. 29–53, 2008.</li>
+        <li>Nestler, E.J.; Aghajanian, G.K. Molecular and cellular basis of addiction. <em>Science</em>, v. 278, n. 5335, p. 58–63, 1997.</li>
+        <li>Feltenstein, M.W.; See, R.E. The neurocircuitry of addiction: An overview. <em>British Journal of Pharmacology</em>, 2008.</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.entry').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.detail-content').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const panel = document.getElementById('d-' + id);
+  if (panel) {
+    panel.classList.add('active');
+    document.getElementById('empty-state').style.display = 'none';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+</script>
+</body>
+</html>
